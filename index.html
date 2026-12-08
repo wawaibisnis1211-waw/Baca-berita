@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Warta Kita</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #eef2ff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-2: #0ea5e9;
+      --accent: #f59e0b;
+      --danger: #ef4444;
+      --success: #10b981;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --reader-size: 16px;
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #24324a;
+      --primary: #3b82f6;
+      --primary-2: #38bdf8;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 640px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding-bottom: 66px;
+    }
+
+    /* Compact Header (44px) */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 44px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #ffffff;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      white-space: nowrap;
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #4ade80;
+    }
+
+    .live-pill.offline .live-dot {
+      background: #fde047;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Search & Filter Bar */
+    .controls {
+      padding: 8px 10px 6px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .search-input {
+      flex: 1;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .clear-btn {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+    }
+
+    .clear-btn.show {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .chips-scroll {
+      margin-top: 7px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .chips-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Source Filter (Explore Tab) */
+    .source-bar {
+      display: none;
+      padding: 6px 10px;
+      gap: 6px;
+      overflow-x: auto;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      scrollbar-width: none;
+    }
+
+    .source-bar.show {
+      display: flex;
+    }
+
+    .source-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Section Meta */
+    .section-meta {
+      padding: 8px 10px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .count-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--primary);
+    }
+
+    /* Hero Card (Compact ~132px) */
+    .hero-card {
+      margin: 4px 10px 8px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      display: flex;
+      min-height: 124px;
+      cursor: pointer;
+    }
+
+    .hero-thumb-wrap {
+      width: 122px;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .hero-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .thumb-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 11px;
+      gap: 4px;
+      padding: 6px;
+      text-align: center;
+    }
+
+    .hero-body {
+      flex: 1;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .cat-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--primary);
+      text-transform: uppercase;
+    }
+
+    .hero-title {
+      margin: 4px 0;
+      font-size: 14px;
+      line-height: 1.3;
+      font-weight: 700;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .meta-left {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bookmark-mini {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 15px;
+      padding: 2px 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .bookmark-mini.saved {
+      color: var(--accent);
+    }
+
+    /* Compact News List */
+    .news-list {
+      padding: 0 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .news-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+    }
+
+    .row-thumb-box {
+      width: 74px;
+      height: 64px;
+      border-radius: 8px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .row-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .row-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .row-title {
+      margin: 0 0 5px;
+      font-size: 13px;
+      line-height: 1.3;
+      font-weight: 600;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .empty-state {
+      margin: 16px 10px;
+      padding: 22px 14px;
+      text-align: center;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* Bottom Navigation (52px) */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 25;
+      height: 52px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .nav-icon {
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: 4px;
+      right: calc(50% - 22px);
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Reader Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(2, 6, 23, 0.65);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .reader-sheet {
+      width: 100%;
+      max-width: 640px;
+      max-height: 92vh;
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 16px 16px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .reader-bar {
+      height: 46px;
+      padding: 0 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .reader-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tool-btn {
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .reader-scroll {
+      padding: 12px 14px 22px;
+      overflow-y: auto;
+    }
+
+    .reader-title {
+      margin: 6px 0 8px;
+      font-size: 18px;
+      line-height: 1.35;
+      font-weight: 800;
+    }
+
+    .reader-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .reader-img {
+      width: 100%;
+      max-height: 210px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .reader-body {
+      font-size: var(--reader-size);
+      line-height: 1.65;
+      margin: 0 0 14px;
+      white-space: pre-line;
+    }
+
+    .source-box {
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+
+    .ext-link-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 11px 12px;
+      border-radius: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 62px;
+      transform: translateX(-50%) translateY(12px);
+      z-index: 50;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">WK</div>
+        <span class="brand-title">Warta Kita</span>
+        <span id="livePill" class="live-pill">
+          <span class="live-dot"></span>
+          <span id="liveLabel">Siap</span>
+        </span>
+      </div>
+      <div class="top-actions">
+        <button id="refreshBtn" class="icon-btn" title="Muat Ulang" aria-label="Muat Ulang">&#8635;</button>
+        <button id="themeBtn" class="icon-btn" title="Mode Gelap/Terang" aria-label="Mode Gelap/Terang">&#9790;</button>
+      </div>
+    </header>
+
+    <section class="controls">
+      <div class="search-row">
+        <input id="searchInput" class="search-input" type="search" placeholder="Cari judul, topik, atau media..." autocomplete="off" />
+        <button id="clearSearchBtn" class="clear-btn" type="button">Reset</button>
+      </div>
+      <div id="categoryChips" class="chips-scroll" role="tablist" aria-label="Kategori Berita"></div>
+    </section>
+
+    <div id="sourceBar" class="source-bar" aria-label="Filter Media"></div>
+
+    <div class="section-meta">
+      <h2 id="sectionHeading" class="section-title">Berita Utama Hari Ini</h2>
+      <span id="countBadge" class="count-badge">0 berita</span>
+    </div>
+
+    <main id="feedContainer"></main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Navigasi Utama">
+    <button class="nav-btn active" data-tab="home" type="button">
+      <span class="nav-icon">&#8962;</span>
+      <span>Beranda</span>
+    </button>
+    <button class="nav-btn" data-tab="explore" type="button">
+      <span class="nav-icon">&#128269;</span>
+      <span>Jelajah</span>
+    </button>
+    <button class="nav-btn" data-tab="saved" type="button">
+      <span class="nav-icon">&#128278;</span>
+      <span>Tersimpan</span>
+      <span id="savedBadge" class="nav-badge" style="display:none;">0</span>
+    </button>
+  </nav>
+
+  <div id="readerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="readerTitle">
+    <div class="reader-sheet">
+      <div class="reader-bar">
+        <button id="closeReaderBtn" class="tool-btn" type="button">&larr; Kembali</button>
+        <div class="reader-tools">
+          <button id="fontDownBtn" class="tool-btn" type="button" title="Perkecil Huruf">A-</button>
+          <button id="fontUpBtn" class="tool-btn" type="button" title="Perbesar Huruf">A+</button>
+          <button id="readerSaveBtn" class="tool-btn" type="button" title="Simpan Berita">&#9734;</button>
+          <button id="readerShareBtn" class="tool-btn" type="button" title="Bagikan">&#8682;</button>
+        </div>
+      </div>
+      <div class="reader-scroll">
+        <span id="readerCat" class="cat-tag">NASIONAL</span>
+        <h1 id="readerTitle" class="reader-title"></h1>
+        <div id="readerMeta" class="reader-meta"></div>
+        <img id="readerImg" class="reader-img" alt="" style="display:none;" />
+        <p id="readerBody" class="reader-body"></p>
+        <div class="source-box">
+          <div><strong>Sumber Asli:</strong> <span id="readerSourceName"></span> (<span id="readerDomain"></span>)</div>
+          <div style="margin-top:4px; color:var(--muted);">Tombol di bawah membuka artikel penuh di situs resmi media pada tab baru.</div>
+        </div>
+        <a id="readerExternalLink" class="ext-link-btn" href="#" target="_blank" rel="noopener noreferrer">
+          Baca Selengkapnya di Sumber Asli &rarr;
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      const CATEGORIES = ["Semua", "Nasional", "Ekonomi", "Teknologi", "Olahraga", "Gaya Hidup"];
+      const SOURCES = ["Semua Media", "CNN Indonesia", "CNBC Indonesia", "ANTARA News"];
+
+      const RSS_FEEDS = [
+        { source: "CNN Indonesia", category: "Nasional", url: "https://www.cnnindonesia.com/nasional/rss" },
+        { source: "CNBC Indonesia", category: "Ekonomi", url: "https://www.cnbcindonesia.com/market/rss" },
+        { source: "CNN Indonesia", category: "Teknologi", url: "https://www.cnnindonesia.com/teknologi/rss" },
+        { source: "CNN Indonesia", category: "Olahraga", url: "https://www.cnnindonesia.com/olahraga/rss" },
+        { source: "ANTARA News", category: "Gaya Hidup", url: "https://www.antaranews.com/rss/lifestyle.xml" }
+      ];
+
+      const FALLBACK_ARTICLES = [
+        {
+          id: "fb-1",
+          title: "Layanan Publik Digital Diperluas untuk Mempercepat Urusan Warga di Daerah",
+          category: "Nasional",
+          source: "ANTARA News",
+          publishedAt: Date.now() - 18 * 60 * 1000,
+          image: "",
+          summary: "Sejumlah pemerintah daerah memperluas layanan administrasi daring agar warga tidak perlu antre panjang di kantor pelayanan. Integrasi data kependudukan dan notifikasi status berkas kini dapat dipantau langsung dari ponsel.",
+          url: "https://www.antaranews.com"
+        },
+        {
+          id: "fb-2",
+          title: "Pelaku UMKM Manfaatkan Pembayaran Digital dan Pencatatan Harian untuk Jaga Arus Kas",
+          category: "Ekonomi",
+          source: "CNBC Indonesia",
+          publishedAt: Date.now() - 42 * 60 * 1000,
+          image: "",
+          summary: "Pemisahan kas usaha dan kebutuhan harian dinilai membantu pelaku usaha kecil menjaga ketersediaan modal kerja. Transaksi non-tunai juga memudahkan rekap penjualan mingguan secara lebih tertib.",
+          url: "https://www.cnbcindonesia.com"
+        },
+        {
+          id: "fb-3",
+          title: "Aplikasi Web Ringan dan Ramah Ponsel Makin Diminati karena Hemat Kuota serta Memori",
+          category: "Teknologi",
+          source: "CNN Indonesia",
+          publishedAt: Date.now() - 75 * 60 * 1000,
+          image: "",
+          summary: "Pengembang web kini mengoptimalkan ukuran halaman dan penyimpanan lokal agar aplikasi tetap responsif di jaringan seluler berkecepatan menengah maupun saat koneksi sedang tidak stabil.",
+          url: "https://www.cnnindonesia.com"
+        },
+        {
+          id: "fb-4",
+          title: "Program Pembinaan Atlet Muda Fokus pada Kebugaran Dasar dan Konsistensi Latihan",
+          category: "Olahraga",
+          source: "CNN Indonesia",
+          publishedAt: Date.now() - 125 * 60 * 1000,
+          image: "",
+          summary: "Pelatih menekankan pentingnya pemulihan otot, pola tidur teratur, serta latihan teknik bertahap bagi atlet usia muda sebelum menghadapi agenda kejuaraan regional.",
+          url: "https://www.cnnindonesia.com"
+        },
+        {
+          id: "fb-5",
+          title: "Kebiasaan Jalan Kaki Pagi 25 Menit Bantu Jaga Fokus dan Kebugaran Keluarga",
+          category: "Gaya Hidup",
+          source: "ANTARA News",
+          publishedAt: Date.now() - 190 * 60 * 1000,
+          image: "",
+          summary: "Aktivitas fisik ringan di udara pagi membantu menyegarkan pikiran sebelum beraktivitas sekaligus menjaga stamina tubuh tanpa memerlukan peralatan khusus.",
+          url: "https://www.antaranews.com"
+        },
+        {
+          id: "fb-6",
+          title: "Penguatan Literasi Keamanan Akun Daring Jadi Perhatian Utama Pengguna Ponsel",
+          category: "Teknologi",
+          source: "CNBC Indonesia",
+          publishedAt: Date.now() - 250 * 60 * 1000,
+          image: "",
+          summary: "Pengguna disarankan mengaktifkan verifikasi dua langkah, memeriksa izin aplikasi, serta menghindari tautan tidak dikenal guna melindungi data pribadi dan akses akun penting.",
+          url: "https://www.cnbcindonesia.com"
+        }
+      ];
+
+      const STORAGE_KEYS = {
+        saved: "warta_kita_saved_v1",
+        theme: "warta_kita_theme_v1",
+        font: "warta_kita_font_v1",
+        cache: "warta_kita_cache_v1"
+      };
+
+      const state = {
+        tab: "home",
+        category: "Semua",
+        source: "Semua Media",
+        query: "",
+        articles: FALLBACK_ARTICLES.slice(),
+        saved: loadJson(STORAGE_KEYS.saved, []),
+        dark: localStorage.getItem(STORAGE_KEYS.theme) === "1",
+        fontSize: Number(localStorage.getItem(STORAGE_KEYS.font) || 16),
+        activeArticle: null,
+        isLive: false
+      };
+
+      const els = {
+        body: document.body,
+        livePill: document.getElementById("livePill"),
+        liveLabel: document.getElementById("liveLabel"),
+        refreshBtn: document.getElementById("refreshBtn"),
+        themeBtn: document.getElementById("themeBtn"),
+        searchInput: document.getElementById("searchInput"),
+        clearSearchBtn: document.getElementById("clearSearchBtn"),
+        categoryChips: document.getElementById("categoryChips"),
+        sourceBar: document.getElementById("sourceBar"),
+        sectionHeading: document.getElementById("sectionHeading"),
+        countBadge: document.getElementById("countBadge"),
+        feedContainer: document.getElementById("feedContainer"),
+        savedBadge: document.getElementById("savedBadge"),
+        navBtns: Array.from(document.querySelectorAll(".nav-btn")),
+        readerModal: document.getElementById("readerModal"),
+        closeReaderBtn: document.getElementById("closeReaderBtn"),
+        fontDownBtn: document.getElementById("fontDownBtn"),
+        fontUpBtn: document.getElementById("fontUpBtn"),
+        readerSaveBtn: document.getElementById("readerSaveBtn"),
+        readerShareBtn: document.getElementById("readerShareBtn"),
+        readerCat: document.getElementById("readerCat"),
+        readerTitle: document.getElementById("readerTitle"),
+        readerMeta: document.getElementById("readerMeta"),
+        readerImg: document.getElementById("readerImg"),
+        readerBody: document.getElementById("readerBody"),
+        readerSourceName: document.getElementById("readerSourceName"),
+        readerDomain: document.getElementById("readerDomain"),
+        readerExternalLink: document.getElementById("readerExternalLink"),
+        toast: document.getElementById("toast")
+      };
+
+      function loadJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (_) {
+          return fallback;
+        }
+      }
+
+      function saveJson(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (_) {}
+      }
+
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => els.toast.classList.remove("show"), 1800);
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function stripHtml(html) {
+        const div = document.createElement("div");
+        div.innerHTML = String(html || "");
+        return (div.textContent || div.innerText || "").replace(/\s+/g, " ").trim();
+      }
+
+      function timeAgo(ts) {
+        const diffSec = Math.max(10, Math.floor((Date.now() - Number(ts || Date.now())) / 1000));
+        if (diffSec < 60) return diffSec + " dtk lalu";
+        const mins = Math.floor(diffSec / 60);
+        if (mins < 60) return mins + " mnt lalu";
+        const hrs = Math.floor(mins / 60);
+        if (hrs < 24) return hrs + " jam lalu";
+        return Math.floor(hrs / 24) + " hr lalu";
+      }
+
+      function getDomain(url) {
+        try {
+          return new URL(url).hostname.replace(/^www\./, "");
+        } catch (_) {
+          return "sumber-berita.id";
+        }
+      }
+
+      function isSafeUrl(url) {
+        try {
+          const u = new URL(url);
+          return u.protocol === "https:" || u.protocol === "http:";
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function applyThemeAndFont() {
+        els.body.classList.toggle("dark", state.dark);
+        els.themeBtn.innerHTML = state.dark ? "&#9728;" : "&#9790;";
+        document.documentElement.style.setProperty("--reader-size", state.fontSize + "px");
+      }
+
+      function renderChips() {
+        els.categoryChips.innerHTML = CATEGORIES.map((cat) => {
+          const active = state.category === cat ? "active" : "";
+          return '<button class="chip ' + active + '" data-cat="' + escapeHtml(cat) + '" type="button">' + escapeHtml(cat) + "</button>";
+        }).join("");
+
+        els.sourceBar.classList.toggle("show", state.tab === "explore");
+        els.sourceBar.innerHTML = SOURCES.map((src) => {
+          const active = state.source === src ? "active" : "";
+          return '<button class="chip ' + active + '" data-src="' + escapeHtml(src) + '" type="button">' + escapeHtml(src) + "</button>";
+        }).join("");
+      }
+
+      function updateSavedBadge() {
+        const n = state.saved.length;
+        if (n > 0) {
+          els.savedBadge.style.display = "inline-flex";
+          els.savedBadge.textContent = String(n);
+        } else {
+          els.savedBadge.style.display = "none";
+        }
+      }
+
+      function isSaved(id) {
+        return state.saved.some((item) => item.id === id);
+      }
+
+      function toggleSave(article) {
+        const idx = state.saved.findIndex((item) => item.id === article.id);
+        if (idx >= 0) {
+          state.saved.splice(idx, 1);
+          showToast("Dihapus dari Tersimpan");
+        } else {
+          state.saved.unshift(article);
+          showToast("Berita disimpan");
+        }
+        saveJson(STORAGE_KEYS.saved, state.saved);
+        updateSavedBadge();
+        renderFeed();
+        syncReaderSaveBtn();
+      }
+
+      function getFilteredArticles() {
+        let pool = state.tab === "saved" ? state.saved.slice() : state.articles.slice();
+
+        if (state.category !== "Semua") {
+          const catMatched = pool.filter((a) => a.category === state.category);
+          if (state.tab !== "saved" && catMatched.length === 0 && !state.query) {
+            pool = state.articles.slice();
+          } else {
+            pool = catMatched;
+          }
+        }
+
+        if (state.tab === "explore" && state.source !== "Semua Media") {
+          pool = pool.filter((a) => a.source === state.source);
+        }
+
+        const q = state.query.trim().toLowerCase();
+        if (q) {
+          pool = pool.filter((a) =>
+            a.title.toLowerCase().includes(q) ||
+            a.summary.toLowerCase().includes(q) ||
+            a.source.toLowerCase().includes(q) ||
+            a.category.toLowerCase().includes(q)
+          );
+        }
+
+        return pool;
+      }
+
+      function renderThumb(article, cls) {
+        const palette = ["#2563eb", "#0284c7", "#059669", "#d97706", "#7c3aed"];
+        const color = palette[(article.source || "").length % palette.length];
+        if (article.image && isSafeUrl(article.image)) {
+          return '<img class="' + cls + '" src="' + escapeHtml(article.image) + '" alt="" loading="lazy" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />' +
+            '<div class="thumb-fallback" style="display:none; background:' + color + ';"><span>' + escapeHtml(article.source) + "</span></div>";
+        }
+        return '<div class="thumb-fallback" style="background:' + color + ';"><span>' + escapeHtml(article.source) + "</span></div>";
+      }
+
+      function renderFeed() {
+        const list = getFilteredArticles();
+
+        if (state.tab === "saved") {
+          els.sectionHeading.textContent = "Berita Tersimpan";
+        } else if (state.tab === "explore") {
+          els.sectionHeading.textContent = state.source === "Semua Media" ? "Jelajah Semua Media" : "Media: " + state.source;
+        } else {
+          els.sectionHeading.textContent = state.category === "Semua" ? "Berita Utama Hari Ini" : "Kategori: " + state.category;
+        }
+
+        els.countBadge.textContent = list.length + " berita";
+
+        if (!list.length) {
+          els.feedContainer.innerHTML = '<div class="empty-state">Belum ada berita yang cocok dengan filter atau pencarian ini.</div>';
+          return;
+        }
+
+        const hero = list[0];
+        const rest = list.slice(1);
+
+        const heroHtml =
+          '<article class="hero-card" data-id="' + escapeHtml(hero.id) + '">' +
+            '<div class="hero-thumb-wrap">' + renderThumb(hero, "hero-thumb") + "</div>" +
+            '<div class="hero-body">' +
+              '<div>' +
+                '<div class="hero-top"><span class="cat-tag">' + escapeHtml(hero.category) + "</span></div>" +
+                '<h3 class="hero-title">' + escapeHtml(hero.title) + "</h3>" +
+              "</div>" +
+              '<div class="card-footer-row">' +
+                '<span class="meta-left">' + escapeHtml(hero.source) + " &bull; " + timeAgo(hero.publishedAt) + "</span>" +
+                '<button class="bookmark-mini ' + (isSaved(hero.id) ? "saved" : "") + '" data-save="' + escapeHtml(hero.id) + '" type="button" aria-label="Simpan">' +
+                  (isSaved(hero.id) ? "&#9733;" : "&#9734;") +
+                "</button>" +
+              "</div>" +
+            "</div>" +
+          "</article>";
+
+        const rowsHtml = rest.map((item) =>
+          '<article class="news-row" data-id="' + escapeHtml(item.id) + '">' +
+            '<div class="row-thumb-box">' + renderThumb(item, "row-thumb") + "</div>" +
+            '<div class="row-content">' +
+              '<h3 class="row-title">' + escapeHtml(item.title) + "</h3>" +
+              '<div class="card-footer-row">' +
+                '<span class="meta-left">' + escapeHtml(item.category) + " &bull; " + escapeHtml(item.source) + " &bull; " + timeAgo(item.publishedAt) + "</span>" +
+                '<button class="bookmark-mini ' + (isSaved(item.id) ? "saved" : "") + '" data-save="' + escapeHtml(item.id) + '" type="button" aria-label="Simpan">' +
+                  (isSaved(item.id) ? "&#9733;" : "&#9734;") +
+                "</button>" +
+              "</div>" +
+            "</div>" +
+          "</article>"
+        ).join("");
+
+        els.feedContainer.innerHTML = heroHtml + '<div class="news-list">' + rowsHtml + "</div>";
+      }
+
+      function syncReaderSaveBtn() {
+        if (!state.activeArticle) return;
+        const saved = isSaved(state.activeArticle.id);
+        els.readerSaveBtn.innerHTML = saved ? "&#9733;" : "&#9734;";
+        els.readerSaveBtn.style.color = saved ? "#f59e0b" : "";
+      }
+
+      function openReader(article) {
+        state.activeArticle = article;
+        els.readerCat.textContent = article.category;
+        els.readerTitle.textContent = article.title;
+        els.readerMeta.textContent = article.source + " • " + timeAgo(article.publishedAt);
+        els.readerBody.textContent = article.summary || "Buka tautan sumber asli untuk membaca isi lengkap artikel.";
+        els.readerSourceName.textContent = article.source;
+        els.readerDomain.textContent = getDomain(article.url);
+
+        if (article.image && isSafeUrl(article.image)) {
+          els.readerImg.src = article.image;
+          els.readerImg.style.display = "block";
+        } else {
+          els.readerImg.style.display = "none";
+        }
+
+        els.readerExternalLink.href = isSafeUrl(article.url) ? article.url : "https://www.antaranews.com";
+        syncReaderSaveBtn();
+        els.readerModal.classList.add("open");
+      }
+
+      function closeReader() {
+        els.readerModal.classList.remove("open");
+        state.activeArticle = null;
+      }
+
+      function parseRssXml(xmlText, feedMeta) {
+        const doc = new DOMParser().parseFromString(xmlText, "text/xml");
+        const items = Array.from(doc.querySelectorAll("item"));
+        return items.slice(0, 8).map((item, idx) => {
+          const title = stripHtml(item.querySelector("title")?.textContent || "");
+          const link = (item.querySelector("link")?.textContent || "").trim();
+          const descHtml = item.querySelector("description")?.textContent || "";
+          const summary = stripHtml(descHtml) || "Ringkasan berita tersedia di halaman media sumber.";
+          const pubRaw = item.querySelector("pubDate")?.textContent || "";
+          const pubTs = Date.parse(pubRaw) || (Date.now() - idx * 9 * 60 * 1000);
+
+          let image = "";
+          const enclosure = item.querySelector("enclosure");
+          if (enclosure && enclosure.getAttribute("url")) {
+            image = enclosure.getAttribute("url").trim();
+          }
+          if (!image) {
+            const imgMatch = descHtml.match(/<img[^>]+src=["']([^"']+)["']/i);
+            if (imgMatch && imgMatch[1]) image = imgMatch[1].trim();
+          }
+
+          return {
+            id: "rss-" + feedMeta.source.replace(/\W+/g, "") + "-" + idx + "-" + title.slice(0, 18),
+            title: title,
+            category: feedMeta.category,
+            source: feedMeta.source,
+            publishedAt: pubTs,
+            image: image,
+            summary: summary,
+            url: isSafeUrl(link) ? link : "https://www.cnnindonesia.com"
+          };
+        }).filter((a) => a.title.length > 4);
+      }
+
+      async function fetchFeedWithTimeout(feedMeta, timeoutMs = 4500) {
+        const endpoint = "https://api.allorigins.win/raw?url=" + encodeURIComponent(feedMeta.url);
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          const res = await fetch(endpoint, { signal: controller.signal });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const xml = await res.text();
+          return parseRssXml(xml, feedMeta);
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      async function syncLiveRss(force = false) {
+        const cached = loadJson(STORAGE_KEYS.cache, null);
+        if (!force && cached && Array.isArray(cached.items) && cached.items.length > 0 && (Date.now() - cached.savedAt) < 10 * 60 * 1000) {
+          state.articles = cached.items;
+          state.isLive = true;
+          els.liveLabel.textContent = "Live RSS";
+          els.livePill.classList.remove("offline");
+          renderFeed();
+          return;
+        }
+
+        els.liveLabel.textContent = "Sync...";
+        const results = await Promise.allSettled(RSS_FEEDS.map((f) => fetchFeedWithTimeout(f)));
+        const gathered = [];
+        for (const r of results) {
+          if (r.status === "fulfilled" && Array.isArray(r.value)) {
+            gathered.push(...r.value);
+          }
+        }
+
+        if (gathered.length > 0) {
+          gathered.sort((a, b) => b.publishedAt - a.publishedAt);
+          state.articles = gathered;
+          state.isLive = true;
+          els.liveLabel.textContent = "Live RSS";
+          els.livePill.classList.remove("offline");
+          saveJson(STORAGE_KEYS.cache, { savedAt: Date.now(), items: gathered });
+          renderFeed();
+          if (force) showToast("Berita RSS diperbarui");
+        } else {
+          state.isLive = false;
+          els.liveLabel.textContent = "Lokal";
+          els.livePill.classList.add("offline");
+          if (force) showToast("Menampilkan berita lokal siap baca");
+        }
+      }
+
+      // Event Bindings
+      els.themeBtn.addEventListener("click", () => {
+        state.dark = !state.dark;
+        localStorage.setItem(STORAGE_KEYS.theme, state.dark ? "1" : "0");
+        applyThemeAndFont();
+      });
+
+      els.refreshBtn.addEventListener("click", () => {
+        syncLiveRss(true);
+      });
+
+      els.searchInput.addEventListener("input", (e) => {
+        state.query = e.target.value || "";
+        els.clearSearchBtn.classList.toggle("show", state.query.length > 0);
+        renderFeed();
+      });
+
+      els.clearSearchBtn.addEventListener("click", () => {
+        state.query = "";
+        els.searchInput.value = "";
+        els.clearSearchBtn.classList.remove("show");
+        renderFeed();
+      });
+
+      els.categoryChips.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-cat]");
+        if (!btn) return;
+        state.category = btn.getAttribute("data-cat");
+        renderChips();
+        renderFeed();
+      });
+
+      els.sourceBar.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-src]");
+        if (!btn) return;
+        state.source = btn.getAttribute("data-src");
+        renderChips();
+        renderFeed();
+      });
+
+      els.navBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.tab = btn.getAttribute("data-tab");
+          els.navBtns.forEach((b) => b.classList.toggle("active", b === btn));
+          renderChips();
+          renderFeed();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      els.feedContainer.addEventListener("click", (e) => {
+        const saveBtn = e.target.closest("[data-save]");
+        if (saveBtn) {
+          e.stopPropagation();
+          const id = saveBtn.getAttribute("data-save");
+          const found = state.articles.find((a) => a.id === id) || state.saved.find((a) => a.id === id);
+          if (found) toggleSave(found);
+          return;
+        }
+        const card = e.target.closest("[data-id]");
+        if (!card) return;
+        const id = card.getAttribute("data-id");
+        const found = state.articles.find((a) => a.id === id) || state.saved.find((a) => a.id === id);
+        if (found) openReader(found);
+      });
+
+      els.closeReaderBtn.addEventListener("click", closeReader);
+      els.readerModal.addEventListener("click", (e) => {
+        if (e.target === els.readerModal) closeReader();
+      });
+
+      els.fontDownBtn.addEventListener("click", () => {
+        state.fontSize = Math.max(14, state.fontSize - 1);
+        localStorage.setItem(STORAGE_KEYS.font, String(state.fontSize));
+        applyThemeAndFont();
+      });
+
+      els.fontUpBtn.addEventListener("click", () => {
+        state.fontSize = Math.min(22, state.fontSize + 1);
+        localStorage.setItem(STORAGE_KEYS.font, String(state.fontSize));
+        applyThemeAndFont();
+      });
+
+      els.readerSaveBtn.addEventListener("click", () => {
+        if (state.activeArticle) toggleSave(state.activeArticle);
+      });
+
+      els.readerShareBtn.addEventListener("click", async () => {
+        if (!state.activeArticle) return;
+        const text = state.activeArticle.title + " - " + state.activeArticle.url;
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: state.activeArticle.title, url: state.activeArticle.url });
+            return;
+          } catch (_) {}
+        }
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast("Tautan berita disalin");
+        } catch (_) {
+          showToast("Siap dibagikan");
+        }
+      });
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+
+      applyThemeAndFont();
+      renderChips();
+      updateSavedBadge();
+      renderFeed();
+      syncLiveRss(false);
+    })();
+  </script>
+</body>
+</html>
