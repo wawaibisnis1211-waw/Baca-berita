@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Warta Kita</title>
-  <link rel="manifest" href="./manifest.json?v=2" />
+  <link rel="manifest" href="./manifest.json?v=3" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <style>
@@ -623,9 +623,9 @@
       <div class="brand">
         <div class="brand-logo">WK</div>
         <span class="brand-title">Warta Kita</span>
-        <span id="livePill" class="live-pill">
+        <span id="livePill" class="live-pill offline">
           <span class="live-dot"></span>
-          <span id="liveLabel">Siap</span>
+          <span id="liveLabel">Memuat RSS...</span>
         </span>
       </div>
       <div class="top-actions">
@@ -711,6 +711,23 @@
         { source: "ANTARA News", category: "Gaya Hidup", url: "https://www.antaranews.com/rss/lifestyle.xml" }
       ];
 
+      function makeSvgDataUrl(label, c1, c2) {
+        const safeLabel = String(label || "Warta Kita").replace(/[<>&"]/g, "");
+        const svg =
+          '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320">' +
+            '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+              '<stop offset="0%" stop-color="' + c1 + '"/>' +
+              '<stop offset="100%" stop-color="' + c2 + '"/>' +
+            "</linearGradient></defs>" +
+            '<rect width="480" height="320" fill="url(#g)"/>' +
+            '<circle cx="400" cy="65" r="95" fill="#ffffff" fill-opacity="0.12"/>' +
+            '<rect x="34" y="34" width="136" height="34" rx="17" fill="#ffffff" fill-opacity="0.22"/>' +
+            '<text x="102" y="56" font-family="sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">WARTA KITA</text>' +
+            '<text x="240" y="172" font-family="sans-serif" font-size="28" font-weight="800" fill="#ffffff" text-anchor="middle">' + safeLabel + "</text>" +
+          "</svg>";
+        return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      }
+
       const FALLBACK_ARTICLES = [
         {
           id: "fb-1",
@@ -718,7 +735,7 @@
           category: "Nasional",
           source: "ANTARA News",
           publishedAt: Date.now() - 18 * 60 * 1000,
-          image: "",
+          image: makeSvgDataUrl("Nasional • ANTARA", "#1d4ed8", "#0284c7"),
           summary: "Sejumlah pemerintah daerah memperluas layanan administrasi daring agar warga tidak perlu antre panjang di kantor pelayanan. Integrasi data kependudukan dan notifikasi status berkas kini dapat dipantau langsung dari ponsel.",
           url: "https://www.antaranews.com"
         },
@@ -728,7 +745,7 @@
           category: "Ekonomi",
           source: "CNBC Indonesia",
           publishedAt: Date.now() - 42 * 60 * 1000,
-          image: "",
+          image: makeSvgDataUrl("Ekonomi • CNBC", "#047857", "#0d9488"),
           summary: "Pemisahan kas usaha dan kebutuhan harian dinilai membantu pelaku usaha kecil menjaga ketersediaan modal kerja. Transaksi non-tunai juga memudahkan rekap penjualan mingguan secara lebih tertib.",
           url: "https://www.cnbcindonesia.com"
         },
@@ -738,7 +755,7 @@
           category: "Teknologi",
           source: "CNN Indonesia",
           publishedAt: Date.now() - 75 * 60 * 1000,
-          image: "",
+          image: makeSvgDataUrl("Teknologi • CNN", "#4338ca", "#2563eb"),
           summary: "Pengembang web kini mengoptimalkan ukuran halaman dan penyimpanan lokal agar aplikasi tetap responsif di jaringan seluler berkecepatan menengah maupun saat koneksi sedang tidak stabil.",
           url: "https://www.cnnindonesia.com"
         },
@@ -748,7 +765,7 @@
           category: "Olahraga",
           source: "CNN Indonesia",
           publishedAt: Date.now() - 125 * 60 * 1000,
-          image: "",
+          image: makeSvgDataUrl("Olahraga • CNN", "#b45309", "#ea580c"),
           summary: "Pelatih menekankan pentingnya pemulihan otot, pola tidur teratur, serta latihan teknik bertahap bagi atlet usia muda sebelum menghadapi agenda kejuaraan regional.",
           url: "https://www.cnnindonesia.com"
         },
@@ -758,7 +775,7 @@
           category: "Gaya Hidup",
           source: "ANTARA News",
           publishedAt: Date.now() - 190 * 60 * 1000,
-          image: "",
+          image: makeSvgDataUrl("Gaya Hidup • ANTARA", "#6d28d9", "#9333ea"),
           summary: "Aktivitas fisik ringan di udara pagi membantu menyegarkan pikiran sebelum beraktivitas sekaligus menjaga stamina tubuh tanpa memerlukan peralatan khusus.",
           url: "https://www.antaranews.com"
         },
@@ -768,17 +785,17 @@
           category: "Teknologi",
           source: "CNBC Indonesia",
           publishedAt: Date.now() - 250 * 60 * 1000,
-          image: "",
+          image: makeSvgDataUrl("Keamanan • CNBC", "#0369a1", "#2563eb"),
           summary: "Pengguna disarankan mengaktifkan verifikasi dua langkah, memeriksa izin aplikasi, serta menghindari tautan tidak dikenal guna melindungi data pribadi dan akses akun penting.",
           url: "https://www.cnbcindonesia.com"
         }
       ];
 
       const STORAGE_KEYS = {
-        saved: "warta_kita_saved_v2",
-        theme: "warta_kita_theme_v2",
-        font: "warta_kita_font_v2",
-        cache: "warta_kita_cache_v2"
+        saved: "warta_kita_saved_v3",
+        theme: "warta_kita_theme_v3",
+        font: "warta_kita_font_v3",
+        cache: "warta_kita_cache_v3"
       };
 
       const state = {
@@ -881,12 +898,26 @@
       }
 
       function isSafeUrl(url) {
+        if (!url) return false;
+        if (String(url).startsWith("data:image/")) return true;
         try {
           const u = new URL(url);
           return u.protocol === "https:" || u.protocol === "http:";
         } catch (_) {
           return false;
         }
+      }
+
+      function getFallbackArtForArticle(article) {
+        const palettes = [
+          ["#1d4ed8", "#0284c7"],
+          ["#047857", "#0d9488"],
+          ["#4338ca", "#2563eb"],
+          ["#b45309", "#ea580c"],
+          ["#6d28d9", "#9333ea"]
+        ];
+        const pair = palettes[(article.source || "WK").length % palettes.length];
+        return makeSvgDataUrl((article.category || "Berita") + " • " + (article.source || "RSS"), pair[0], pair[1]);
       }
 
       function applyThemeAndFont() {
@@ -967,12 +998,10 @@
       }
 
       function renderThumb(article, cls) {
-        const palette = ["#2563eb", "#0284c7", "#059669", "#d97706", "#7c3aed"];
-        const color = palette[(article.source || "").length % palette.length];
-        if (article.image && isSafeUrl(article.image)) {
-          return '<img class="' + cls + '" data-role="news-img" src="' + escapeHtml(article.image) + '" alt="" loading="lazy" />';
-        }
-        return '<div class="thumb-fallback" style="background:' + color + ';"><span>' + escapeHtml(article.source) + "</span></div>";
+        const imgSrc = (article.image && isSafeUrl(article.image))
+          ? article.image
+          : getFallbackArtForArticle(article);
+        return '<img class="' + cls + '" data-role="news-img" src="' + escapeHtml(imgSrc) + '" alt="" loading="lazy" />';
       }
 
       function renderFeed() {
@@ -1032,14 +1061,11 @@
 
         els.feedContainer.querySelectorAll('img[data-role="news-img"]').forEach((img) => {
           img.addEventListener("error", function () {
-            const parent = img.parentElement;
-            if (!parent) return;
-            const artId = parent.closest("[data-id]")?.getAttribute("data-id");
-            const art = state.articles.find((a) => a.id === artId) || state.saved.find((a) => a.id === artId);
-            const srcName = art ? art.source : "Warta Kita";
-            const palette = ["#2563eb", "#0284c7", "#059669", "#d97706", "#7c3aed"];
-            const color = palette[srcName.length % palette.length];
-            parent.innerHTML = '<div class="thumb-fallback" style="background:' + color + ';"><span>' + escapeHtml(srcName) + "</span></div>";
+            if (img.dataset.fallbackApplied === "1") return;
+            img.dataset.fallbackApplied = "1";
+            const artId = img.closest("[data-id]")?.getAttribute("data-id");
+            const art = state.articles.find((a) => a.id === artId) || state.saved.find((a) => a.id === artId) || { category: "Berita", source: "Warta Kita" };
+            img.src = getFallbackArtForArticle(art);
           });
         });
       }
@@ -1060,12 +1086,15 @@
         els.readerSourceName.textContent = article.source;
         els.readerDomain.textContent = getDomain(article.url);
 
-        if (article.image && isSafeUrl(article.image)) {
-          els.readerImg.src = article.image;
-          els.readerImg.style.display = "block";
-        } else {
-          els.readerImg.style.display = "none";
-        }
+        const imgSrc = (article.image && isSafeUrl(article.image))
+          ? article.image
+          : getFallbackArtForArticle(article);
+        els.readerImg.src = imgSrc;
+        els.readerImg.style.display = "block";
+        els.readerImg.onerror = function () {
+          els.readerImg.onerror = null;
+          els.readerImg.src = getFallbackArtForArticle(article);
+        };
 
         els.readerExternalLink.href = isSafeUrl(article.url) ? article.url : "https://www.antaranews.com";
         syncReaderSaveBtn();
@@ -1075,6 +1104,29 @@
       function closeReader() {
         els.readerModal.classList.remove("open");
         state.activeArticle = null;
+      }
+
+      function extractImageFromItem(item, descHtml) {
+        const mediaContent = item.querySelector("content") || item.getElementsByTagName("media:content")[0];
+        if (mediaContent && mediaContent.getAttribute("url")) {
+          const u = mediaContent.getAttribute("url").trim();
+          if (isSafeUrl(u)) return u;
+        }
+        const mediaThumb = item.getElementsByTagName("media:thumbnail")[0];
+        if (mediaThumb && mediaThumb.getAttribute("url")) {
+          const u = mediaThumb.getAttribute("url").trim();
+          if (isSafeUrl(u)) return u;
+        }
+        const enclosure = item.querySelector("enclosure");
+        if (enclosure && enclosure.getAttribute("url")) {
+          const u = enclosure.getAttribute("url").trim();
+          if (isSafeUrl(u)) return u;
+        }
+        const imgMatch = descHtml.match(/<img[^>]+src=["']([^"']+)["']/i);
+        if (imgMatch && imgMatch[1] && isSafeUrl(imgMatch[1].trim())) {
+          return imgMatch[1].trim();
+        }
+        return "";
       }
 
       function parseRssXml(xmlText, feedMeta) {
@@ -1087,16 +1139,8 @@
           const summary = stripHtml(descHtml) || "Ringkasan berita tersedia di halaman media sumber.";
           const pubRaw = item.querySelector("pubDate")?.textContent || "";
           const pubTs = Date.parse(pubRaw) || (Date.now() - idx * 9 * 60 * 1000);
-
-          let image = "";
-          const enclosure = item.querySelector("enclosure");
-          if (enclosure && enclosure.getAttribute("url")) {
-            image = enclosure.getAttribute("url").trim();
-          }
-          if (!image) {
-            const imgMatch = descHtml.match(/<img[^>]+src=["']([^"']+)["']/i);
-            if (imgMatch && imgMatch[1]) image = imgMatch[1].trim();
-          }
+          const foundImg = extractImageFromItem(item, descHtml);
+          const image = foundImg || getFallbackArtForArticle({ category: feedMeta.category, source: feedMeta.source });
 
           return {
             id: "rss-" + feedMeta.source.replace(/\W+/g, "") + "-" + idx + "-" + title.slice(0, 18),
@@ -1111,7 +1155,7 @@
         }).filter((a) => a.title.length > 4);
       }
 
-      async function fetchFeedWithTimeout(feedMeta, timeoutMs = 4500) {
+      async function fetchViaAllOrigins(feedMeta, timeoutMs = 4500) {
         const endpoint = "https://api.allorigins.win/raw?url=" + encodeURIComponent(feedMeta.url);
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -1125,6 +1169,45 @@
         }
       }
 
+      async function fetchViaRss2Json(feedMeta, timeoutMs = 4500) {
+        const endpoint = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(feedMeta.url);
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          const res = await fetch(endpoint, { signal: controller.signal });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          if (!data || !Array.isArray(data.items)) return [];
+          return data.items.slice(0, 8).map((it, idx) => {
+            const title = stripHtml(it.title || "");
+            const summary = stripHtml(it.description || it.content || "") || "Ringkasan berita tersedia di halaman media sumber.";
+            const pubTs = Date.parse(it.pubDate || "") || (Date.now() - idx * 9 * 60 * 1000);
+            const rawImg = (it.enclosure && it.enclosure.link) || it.thumbnail || "";
+            const image = isSafeUrl(rawImg) ? rawImg : getFallbackArtForArticle({ category: feedMeta.category, source: feedMeta.source });
+            return {
+              id: "r2j-" + feedMeta.source.replace(/\W+/g, "") + "-" + idx + "-" + title.slice(0, 18),
+              title: title,
+              category: feedMeta.category,
+              source: feedMeta.source,
+              publishedAt: pubTs,
+              image: image,
+              summary: summary,
+              url: isSafeUrl(it.link) ? it.link : "https://www.cnnindonesia.com"
+            };
+          }).filter((a) => a.title.length > 4);
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      async function fetchSingleFeed(feedMeta) {
+        try {
+          const items = await fetchViaAllOrigins(feedMeta, 4000);
+          if (items.length > 0) return items;
+        } catch (_) {}
+        return await fetchViaRss2Json(feedMeta, 4500);
+      }
+
       async function syncLiveRss(force = false) {
         const cached = loadJson(STORAGE_KEYS.cache, null);
         if (!force && cached && Array.isArray(cached.items) && cached.items.length > 0 && (Date.now() - cached.savedAt) < 10 * 60 * 1000) {
@@ -1135,8 +1218,9 @@
           return;
         }
 
-        els.liveLabel.textContent = "Sync...";
-        const results = await Promise.allSettled(RSS_FEEDS.map((f) => fetchFeedWithTimeout(f)));
+        els.liveLabel.textContent = "Sync RSS...";
+        els.livePill.classList.add("offline");
+        const results = await Promise.allSettled(RSS_FEEDS.map((f) => fetchSingleFeed(f)));
         const gathered = [];
         for (const r of results) {
           if (r.status === "fulfilled" && Array.isArray(r.value)) {
@@ -1151,11 +1235,11 @@
           els.livePill.classList.remove("offline");
           saveJson(STORAGE_KEYS.cache, { savedAt: Date.now(), items: gathered });
           renderFeed();
-          if (force) showToast("Berita RSS diperbarui");
+          if (force) showToast("Berita RSS terbaru dimuat");
         } else {
           els.liveLabel.textContent = "Siap";
           els.livePill.classList.add("offline");
-          if (force) showToast("Menampilkan berita siap baca");
+          if (force) showToast("RSS tidak merespons, pakai berita siap baca");
         }
       }
 
@@ -1264,7 +1348,7 @@
 
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {
-          navigator.serviceWorker.register("./sw.js?v=2").catch(() => {});
+          navigator.serviceWorker.register("./sw.js?v=3").catch(() => {});
         });
       }
 
